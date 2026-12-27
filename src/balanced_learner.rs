@@ -200,7 +200,10 @@ impl BalancedLearner {
     pub fn count_decisions(decisions: &[Decision]) -> (usize, usize, usize) {
         let choose = decisions.iter().filter(|d| **d == Decision::Choose).count();
         let avoid = decisions.iter().filter(|d| **d == Decision::Avoid).count();
-        let explore = decisions.iter().filter(|d| **d == Decision::Explore).count();
+        let explore = decisions
+            .iter()
+            .filter(|d| **d == Decision::Explore)
+            .count();
         (choose, avoid, explore)
     }
 }
@@ -298,7 +301,12 @@ mod tests {
 
     #[test]
     fn count_decisions_works() {
-        let decisions = vec![Decision::Choose, Decision::Avoid, Decision::Choose, Decision::Explore];
+        let decisions = vec![
+            Decision::Choose,
+            Decision::Avoid,
+            Decision::Choose,
+            Decision::Explore,
+        ];
         let (c, a, e) = BalancedLearner::count_decisions(&decisions);
         assert_eq!(c, 2);
         assert_eq!(a, 1);

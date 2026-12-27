@@ -28,15 +28,15 @@
 //! assert!(detector.check(agent_count, avoid_count));
 //! ```
 
-mod cascade_detector;
 mod balanced_learner;
+mod cascade_detector;
 mod exploration_scheduler;
 mod metrics;
 
-pub use cascade_detector::CascadeDetector;
 pub use balanced_learner::BalancedLearner;
-pub use metrics::{CascadeMetrics, MetricsSnapshot};
+pub use cascade_detector::CascadeDetector;
 pub use exploration_scheduler::ExplorationScheduler;
+pub use metrics::{CascadeMetrics, MetricsSnapshot};
 
 /// The three possible actions in a ternary agent system.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

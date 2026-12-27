@@ -196,8 +196,8 @@ mod tests {
     #[test]
     fn avg_avoid_ratio() {
         let mut m = CascadeMetrics::new();
-        m.record(50, 50, 0);   // 0.5
-        m.record(80, 20, 0);   // 0.2
+        m.record(50, 50, 0); // 0.5
+        m.record(80, 20, 0); // 0.2
         assert!((m.avg_avoid_ratio() - 0.35).abs() < 1e-10);
     }
 
@@ -214,7 +214,7 @@ mod tests {
         let mut m = CascadeMetrics::new();
         m.record(10, 80, 10); // 0.8
         m.record(50, 30, 20); // 0.3
-        m.record(5, 95, 0);   // 0.95
+        m.record(5, 95, 0); // 0.95
         assert!((m.max_avoid_ratio() - 0.95).abs() < 1e-10);
     }
 

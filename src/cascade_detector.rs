@@ -199,7 +199,7 @@ mod tests {
         let mut d = CascadeDetector::new(0.95).with_confirmation_rounds(3);
         assert!(!d.check(100, 96)); // round 1
         assert!(!d.check(100, 97)); // round 2
-        assert!(d.check(100, 98));  // round 3 - confirmed
+        assert!(d.check(100, 98)); // round 3 - confirmed
     }
 
     #[test]

@@ -46,7 +46,10 @@ impl ExplorationScheduler {
 
     /// Sets the initial exploration rate.
     pub fn with_initial_rate(mut self, rate: f64) -> Self {
-        assert!((0.0..=1.0).contains(&rate), "initial_rate must be in [0.0, 1.0]");
+        assert!(
+            (0.0..=1.0).contains(&rate),
+            "initial_rate must be in [0.0, 1.0]"
+        );
         self.initial_rate = rate;
         self.current_rate = rate;
         self
@@ -54,7 +57,10 @@ impl ExplorationScheduler {
 
     /// Sets the minimum exploration rate floor.
     pub fn with_min_rate(mut self, rate: f64) -> Self {
-        assert!((0.0..=1.0).contains(&rate), "min_rate must be in [0.0, 1.0]");
+        assert!(
+            (0.0..=1.0).contains(&rate),
+            "min_rate must be in [0.0, 1.0]"
+        );
         self.min_rate = rate;
         self
     }
