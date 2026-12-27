@@ -1,6 +1,7 @@
 [package]
 name = "avoidance-cascade"
-version = "0.1.0"
+version = "0.2.0"
+exclude = ["AGENT.md", "CLAUDE.md", "memory/", "target/"]
 edition = "2021"
 description = "Models the avoidance cascade phenomenon from ternary agent systems and provides tools to detect and prevent it"
 license = "MIT"

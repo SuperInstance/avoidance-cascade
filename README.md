@@ -37,9 +37,9 @@ The core insight: **agents should learn from average reward, not minimum reward.
 
 > r̄(i) ≥ global_avg - margin
 
-where global_avg = Σ r̄(i) / k (mean across all options). This means an option only gets avoided if it's significantly worse than the population average, not just worse than the best option.
+where global_avg is the mean of all recorded rewards. It is relative: if every option pays -1, every tried option is chosen. This means an option only gets avoided if it's significantly worse than the population average, not just worse than the best option.
 
-**2. Forced exploration**: Unknown options (0 observations) always get `Decision::Explore`.
+**2. Forced exploration**: Options with no recorded reward get `Decision::Explore`, unless their avoidance weight is above 2.0.
 
 **3. Memory decay**: Avoidance weights decay each round:
 
@@ -51,8 +51,8 @@ With decay_rate = 0.05, an avoidance weight of 1.0 decays to ~0.60 after 10 roun
 
 ```
 decide(option i):
-  if never explored → Explore
-  if avoid_weight[i] > high_threshold → Avoid
+  if avoid_weight[i] > 2.0 → Avoid
+  if never rewarded → Explore
   if avg_reward[i] ≥ global_avg - margin → Choose
   if avg_reward[i] < avoid_threshold → Avoid
   else → Explore (re-evaluate)
@@ -64,11 +64,11 @@ decide(option i):
 
 > ε(t) = max(ε₀ · decay^t, ε_min)
 
-Starting at ε₀ = 1.0 (all explore), decaying to ε_min = 0.05 (5% always explore). The floor ensures the system never fully converges — there's always some exploration to break out of local optima.
+Starting at ε₀ = 1.0 (all explore), decaying to ε_min = 0.05 (5% always explore). The floor keeps some agents exploring. The block of explorers moves on each round, so every agent gets a turn.
 
 ### Metrics
 
-`CascadeMetrics` tracks snapshots over time: avoidance_ratio, exploration_count, is_cascading. Supports queries: peak_avoidance_ratio, mean_avoidance_ratio, cascade_events (steps where cascade started).
+`CascadeMetrics` tracks snapshots over time: choose, avoid and unknown ratios. Supports `max_avoid_ratio`, `avg_avoid_ratio`, `min_choose_ratio`, and counts the cascade and recovery events you record.
 
 ### Complexity
 

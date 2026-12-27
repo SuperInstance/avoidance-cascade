@@ -108,7 +108,7 @@ impl BalancedLearner {
 
     /// Records a reward observation for a specific option.
     pub fn record_reward(&mut self, option: usize, reward: f64) {
-        if option < self.option_count {
+        if option < self.option_count && reward.is_finite() {
             self.option_rewards[option] += reward;
             self.option_chooses[option] += 1;
             // Good reward reduces avoidance weight
@@ -120,7 +120,7 @@ impl BalancedLearner {
 
     /// Records a negative experience (avoidance signal) for an option.
     pub fn record_negative(&mut self, option: usize, penalty: f64) {
-        if option < self.option_count {
+        if option < self.option_count && penalty.is_finite() && penalty >= 0.0 {
             self.option_avoid_weights[option] += penalty;
         }
     }
@@ -159,6 +159,12 @@ impl BalancedLearner {
             return Decision::Explore;
         }
 
+        // Penalties count even for an option never tried. They fade with
+        // `decay_memories`, after which it is explored again.
+        if self.option_avoid_weights[option] > 2.0 {
+            return Decision::Avoid;
+        }
+
         // Never explored → must explore
         if self.option_chooses[option] == 0 {
             return Decision::Explore;
@@ -166,12 +172,6 @@ impl BalancedLearner {
 
         let avg = self.avg_reward(option);
         let global = self.global_avg_reward();
-        let weight = self.option_avoid_weights[option];
-
-        // Very high avoidance weight → avoid (but memory decay will reduce this)
-        if weight > 2.0 {
-            return Decision::Avoid;
-        }
 
         // Within margin of global average → choose
         if avg >= global - self.exploration_margin {
