@@ -88,7 +88,7 @@ impl CascadeDetector {
         if total_agents == 0 {
             0.0
         } else {
-            avoid_count as f64 / total_agents as f64
+            avoid_count.min(total_agents) as f64 / total_agents as f64
         }
     }
 
@@ -98,11 +98,15 @@ impl CascadeDetector {
     ///
     /// This method updates internal state and may trigger cascade/recovery events.
     pub fn check(&mut self, total_agents: usize, avoid_count: usize) -> bool {
+        // No agents says nothing: keep the state as it was.
+        if total_agents == 0 {
+            return false;
+        }
         let ratio = Self::avoidance_ratio(total_agents, avoid_count);
         self.ratio_history.push(ratio);
 
         if ratio >= self.threshold {
-            self.consecutive_above += 1;
+            self.consecutive_above = self.consecutive_above.saturating_add(1);
         } else {
             self.consecutive_above = 0;
         }
@@ -199,7 +203,7 @@ mod tests {
         let mut d = CascadeDetector::new(0.95).with_confirmation_rounds(3);
         assert!(!d.check(100, 96)); // round 1
         assert!(!d.check(100, 97)); // round 2
-        assert!(d.check(100, 98));  // round 3 - confirmed
+        assert!(d.check(100, 98)); // round 3 - confirmed
     }
 
     #[test]

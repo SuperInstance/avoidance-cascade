@@ -46,7 +46,10 @@ impl ExplorationScheduler {
 
     /// Sets the initial exploration rate.
     pub fn with_initial_rate(mut self, rate: f64) -> Self {
-        assert!((0.0..=1.0).contains(&rate), "initial_rate must be in [0.0, 1.0]");
+        assert!(
+            (0.0..=1.0).contains(&rate),
+            "initial_rate must be in [0.0, 1.0]"
+        );
         self.initial_rate = rate;
         self.current_rate = rate;
         self
@@ -54,7 +57,10 @@ impl ExplorationScheduler {
 
     /// Sets the minimum exploration rate floor.
     pub fn with_min_rate(mut self, rate: f64) -> Self {
-        assert!((0.0..=1.0).contains(&rate), "min_rate must be in [0.0, 1.0]");
+        assert!(
+            (0.0..=1.0).contains(&rate),
+            "min_rate must be in [0.0, 1.0]"
+        );
         self.min_rate = rate;
         self
     }
@@ -74,17 +80,29 @@ impl ExplorationScheduler {
         self.total_forced
     }
 
-    /// Determines whether an agent should be forced to explore this round.
-    ///
-    /// Uses a simple deterministic schedule: if `agent_id % population_size`
-    /// falls within the exploration fraction, that agent explores.
+    /// How many agents of `n` explore this round, and where the block starts.
+    /// The start moves on each round, so every agent gets its turn.
+    fn window(&self, n: usize) -> (usize, usize) {
+        if n == 0 {
+            return (0, 0);
+        }
+        let count = ((self.current_rate * n as f64).ceil() as usize).clamp(1, n);
+        let start = (u128::from(self.round) * count as u128 % n as u128) as usize;
+        (start, count)
+    }
+
+    /// Whether `agent_id` (below `population_size`) is forced to explore.
     pub fn should_explore(&self, agent_id: usize, population_size: usize) -> bool {
-        if population_size == 0 {
+        if agent_id >= population_size {
             return false;
         }
-        let explore_count = (self.current_rate * population_size as f64).ceil() as usize;
-        let explore_count = explore_count.max(1).min(population_size);
-        agent_id < explore_count
+        let (start, count) = self.window(population_size);
+        let offset = if agent_id >= start {
+            agent_id - start
+        } else {
+            population_size - start + agent_id
+        };
+        offset < count
     }
 
     /// Advances to the next round, decaying the exploration rate.
@@ -93,14 +111,11 @@ impl ExplorationScheduler {
         self.current_rate = (self.current_rate * self.decay_rate).max(self.min_rate);
     }
 
-    /// Forces exploration for a subset of agents and returns their IDs.
-    ///
-    /// Returns a vector of agent indices that should explore this round.
+    /// The agents forced to explore this round.
     pub fn forced_explorers(&mut self, population_size: usize) -> Vec<usize> {
-        let explore_count = (self.current_rate * population_size as f64).ceil() as usize;
-        let explore_count = explore_count.max(1).min(population_size);
-        self.total_forced += explore_count as u64;
-        (0..explore_count).collect()
+        let (start, count) = self.window(population_size);
+        self.total_forced = self.total_forced.saturating_add(count as u64);
+        (0..count).map(|i| (start + i) % population_size).collect()
     }
 
     /// Resets the scheduler to initial state.
